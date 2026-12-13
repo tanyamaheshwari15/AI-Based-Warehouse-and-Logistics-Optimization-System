@@ -8,6 +8,7 @@ export default function AuthForm({ mode, onSubmit }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [role, setRole] = useState("Customer");
   const [error, setError] = useState("");
 
   function handleSubmit(event) {
@@ -19,8 +20,12 @@ export default function AuthForm({ mode, onSubmit }) {
       return;
     }
 
-    onSubmit(name, email);
-    navigate("/dashboard", { replace: true });
+    onSubmit(name, email, role);
+    const destination =
+      role === "Admin" ? "/admin" :
+      role === "Warehouse Manager" ? "/warehouse" :
+      "/customer";
+    navigate(destination, { replace: true });
   }
 
   return (
@@ -52,6 +57,25 @@ export default function AuthForm({ mode, onSubmit }) {
                 required
                 value={name}
               />
+            </div>
+          )}
+          {isSignup ? (
+            <div>
+              <label className="form-label" htmlFor="signup-role">Account role</label>
+              <select className="form-select" id="signup-role" value={role} onChange={(event) => setRole(event.target.value)}>
+                <option value="Customer">Customer</option>
+                <option value="Warehouse Manager">Warehouse Manager</option>
+              </select>
+              <div className="auth-field-hint">Administrator accounts are created by the system.</div>
+            </div>
+          ) : (
+            <div>
+              <label className="form-label" htmlFor="login-role">Demo role</label>
+              <select className="form-select" id="login-role" value={role} onChange={(event) => setRole(event.target.value)}>
+                <option value="Admin">Admin</option>
+                <option value="Warehouse Manager">Warehouse Manager</option>
+                <option value="Customer">Customer</option>
+              </select>
             </div>
           )}
           <div>

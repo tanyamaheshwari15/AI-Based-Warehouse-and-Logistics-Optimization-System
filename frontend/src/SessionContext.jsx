@@ -4,13 +4,18 @@ import SessionContext from "./session.js";
 const SESSION_KEY = "supplychainiq-demo-user";
 
 function getSavedUser() {
-  const savedUser = sessionStorage.getItem(SESSION_KEY);
+  const savedUser = localStorage.getItem(SESSION_KEY);
   if (!savedUser) return null;
 
   try {
-    return JSON.parse(savedUser);
+    const parsed = JSON.parse(savedUser);
+    if (!parsed || typeof parsed !== "object") return null;
+    const role = ["Admin", "Warehouse Manager", "Customer"].includes(parsed.role)
+      ? parsed.role
+      : "Customer";
+    return { ...parsed, role };
   } catch {
-    sessionStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem(SESSION_KEY);
     return null;
   }
 }
@@ -18,23 +23,24 @@ function getSavedUser() {
 export function SessionProvider({ children }) {
   const [user, setUser] = useState(getSavedUser);
 
-  const signIn = useCallback((email) => {
+  const signIn = useCallback((email, role = "Customer") => {
     const signedInUser = {
       name: email.split("@")[0] || "Workspace User",
       email,
+      role,
     };
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify(signedInUser));
+    localStorage.setItem(SESSION_KEY, JSON.stringify(signedInUser));
     setUser(signedInUser);
   }, []);
 
-  const signUp = useCallback((name, email) => {
-    const signedUpUser = { name: name.trim(), email };
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify(signedUpUser));
+  const signUp = useCallback((name, email, role = "Customer") => {
+    const signedUpUser = { name: name.trim(), email, role: role === "Admin" ? "Customer" : role };
+    localStorage.setItem(SESSION_KEY, JSON.stringify(signedUpUser));
     setUser(signedUpUser);
   }, []);
 
   const signOut = useCallback(() => {
-    sessionStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem(SESSION_KEY);
     setUser(null);
   }, []);
 

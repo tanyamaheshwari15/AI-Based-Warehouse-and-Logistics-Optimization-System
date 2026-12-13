@@ -12,7 +12,7 @@ export default function Layout() {
         <Sidebar user={user} />
       </div>
       <div className="app-main-column">
-        <Header onSignOut={signOut} />
+        <Header user={user} onSignOut={signOut} />
         <main className="app-main-content">
           <Outlet />
         </main>
