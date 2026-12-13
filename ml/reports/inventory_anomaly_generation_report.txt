@@ -1,0 +1,56 @@
+
+INVENTORY ANOMALY DATASET GENERATION REPORT
+============================================
+
+Purpose:
+This is a clearly synthetic experimental dataset for future inventory
+anomaly detection work. It must not be inserted into MongoDB or into
+the live customer inventory catalogue.
+
+Generation settings:
+Random seed: 42
+Total records: 5000
+Normal records: 4750 (95.00%)
+Anomaly records: 250 (5.00%)
+
+Normal generation rules:
+- Physical quantity: random integer between 20 and 1000.
+- Recorded quantity: physical quantity with a small random Gaussian noise.
+- Reserved quantity: 5% to 25% of physical quantity.
+- Damaged quantity: 2% to 12% of physical quantity.
+- Reserved and damaged quantities are both capped at physical quantity.
+- Usable quantity = physical - reserved - damaged.
+
+Anomaly generation rules:
+1. Large discrepancies:
+   Recorded quantity is zero or 2 to 5 times physical quantity.
+
+2. Impossible quantity relationships:
+   Reserved quantity exceeds physical quantity by 10% to 100%.
+   Damaged quantity also exceeds physical quantity by 10% to 80%.
+
+3. High damaged stock:
+   Damaged quantity is 60% to 95% of physical quantity.
+
+Derived fields:
+- discrepancy = recorded_quantity - physical_quantity
+- discrepancy_percentage = discrepancy / physical_quantity * 100
+- usable_quantity = max(0, physical_quantity - reserved_quantity - damaged_quantity)
+- record_source = SYNTHETIC
+- is_anomaly = 1 for injected anomalies and 0 for normal records
+
+Data quality summary:
+Missing values: 0
+Duplicate records: 1
+
+Minimum and maximum quantity values:
+recorded_quantity: min=0.00, max=4825.00
+physical_quantity: min=20.00, max=1000.00
+reserved_quantity: min=1.00, max=1907.00
+damaged_quantity: min=1.00, max=1672.00
+discrepancy: min=-973.00, max=3860.00
+discrepancy_percentage: min=-100.00, max=400.00
+usable_quantity: min=0.00, max=908.00
+
+Dataset output:
+datasets/synthetic/inventory_anomaly_dataset.csv

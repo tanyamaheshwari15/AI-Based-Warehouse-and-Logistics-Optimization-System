@@ -1,0 +1,43 @@
+INVENTORY DATA VALIDATION REPORT
+================================
+
+The source CSV was loaded for inspection only. No records were deleted or modified.
+
+PASS: Dataset loaded
+Records: 5000
+Source file: datasets/synthetic/inventory_anomaly_dataset.csv
+
+WARNING: Exact duplicate rows
+Duplicate row indices (zero-based): [898, 2272]
+Duplicate rows found: 2
+Complete duplicate row values:
+      recorded_quantity  physical_quantity  reserved_quantity  damaged_quantity  discrepancy  discrepancy_percentage  usable_quantity  is_anomaly record_source
+898                  37                 29                  7                 1            8               27.586207               21           0     SYNTHETIC
+2272                 37                 29                  7                 1            8               27.586207               21           0     SYNTHETIC
+
+PASS: Exact duplicate anomaly labels
+Duplicate rows have the same is_anomaly label: True
+Labels found in exact duplicate rows: [0, 0]
+
+WARNING: Feature-only duplicate rows
+Feature columns checked: ['recorded_quantity', 'physical_quantity', 'reserved_quantity', 'damaged_quantity', 'discrepancy', 'discrepancy_percentage', 'usable_quantity']
+Duplicate row indices (zero-based): [898, 2272]
+
+PASS: Feature duplicate anomaly labels
+Indices [898, 2272]: labels [0, 0] (same label)
+
+PASS: is_anomaly contains only 0 and 1
+All labels are 0 or 1.
+
+PASS: record_source is SYNTHETIC
+All records have record_source = SYNTHETIC.
+
+PASS: No negative quantities
+No negative values in quantity columns: ['recorded_quantity', 'physical_quantity', 'reserved_quantity', 'damaged_quantity', 'usable_quantity']
+
+WARNING: Quantity relationships
+reserved_quantity > physical_quantity: 83 row(s)
+damaged_quantity > physical_quantity: 83 row(s)
+usable_quantity formula mismatch: 0 row(s)
+discrepancy formula mismatch: 0 row(s)
+Rows with at least one impossible relationship (zero-based indices): [32, 33, 142, 153, 216, 239, 565, 570, 575, 689, 705, 730, 734, 735, 744, 794, 818, 833, 848, 904, 988, 1021, 1028, 1031, 1065, 1141, 1159, 1250, 1295, 1395, 1508, 1599, 1660, 1689, 1803, 2094, 2150, 2155, 2209, 2266, 2391, 2397, 2476, 2622, 2796, 2798, 2856, 2892, 2913, 3112, 3149, 3305, 3493, 3585, 3615, 3620, 3696, 3702, 3703, 3709, 3717, 3740, 3755, 3909, 4060, 4064, 4203, 4215, 4279, 4343, 4458, 4474, 4534, 4609, 4648, 4745, 4752, 4848, 4904, 4921, 4923, 4932, 4982]
