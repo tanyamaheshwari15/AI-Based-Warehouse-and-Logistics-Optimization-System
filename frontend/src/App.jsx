@@ -2,14 +2,9 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { SessionProvider } from "./SessionContext.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import Layout from "./components/Layout.jsx";
-import AIInsights from "./pages/AIInsights.jsx";
-import Inventory from "./pages/Inventory.jsx";
 import Landing from "./pages/Landing.jsx";
 import Login from "./pages/Login.jsx";
-import Optimization from "./pages/Optimization.jsx";
-import Orders from "./pages/Orders.jsx";
 import Signup from "./pages/Signup.jsx";
-import Warehouses from "./pages/Warehouses.jsx";
 import RoleWorkspace from "./pages/RoleWorkspace.jsx";
 import useSession from "./useSession.js";
 import "./App.css";
@@ -19,6 +14,11 @@ function RoleDashboardRedirect() {
   const destination = user?.role === "Admin" ? "/admin" :
     user?.role === "Warehouse Manager" ? "/warehouse" : "/customer";
   return <Navigate to={destination} replace />;
+}
+
+function RolePageRedirect({ destinations }) {
+  const { user } = useSession();
+  return <Navigate to={destinations[user?.role] || "/dashboard"} replace />;
 }
 
 export default function App() {
@@ -36,11 +36,11 @@ export default function App() {
               </ProtectedRoute> }>
               
             <Route path="/dashboard" element={<RoleDashboardRedirect />} />
-            <Route path="/warehouses" element={<Warehouses />} />
-            <Route path="/inventory" element={<Inventory />} />
-            <Route path="/orders" element={<Orders />} />
-            <Route path="/optimization" element={<Optimization />} />
-            <Route path="/ai-insights" element={<AIInsights />} />
+            <Route path="/warehouses" element={<RolePageRedirect destinations={{ Admin: "/admin/warehouses", "Warehouse Manager": "/warehouse", Customer: "/customer" }} />} />
+            <Route path="/inventory" element={<RolePageRedirect destinations={{ Admin: "/admin/inventory", "Warehouse Manager": "/warehouse/verification", Customer: "/customer/catalog" }} />} />
+            <Route path="/orders" element={<RolePageRedirect destinations={{ Admin: "/admin/orders", "Warehouse Manager": "/warehouse/orders", Customer: "/customer/orders" }} />} />
+            <Route path="/optimization" element={<RolePageRedirect destinations={{ Admin: "/admin/optimization", "Warehouse Manager": "/warehouse/allocation", Customer: "/customer" }} />} />
+            <Route path="/ai-insights" element={<RolePageRedirect destinations={{ Admin: "/admin/insights", "Warehouse Manager": "/warehouse/anomalies", Customer: "/customer" }} />} />
 
             <Route path="/admin" element={
               <ProtectedRoute allowedRoles={["Admin"]}><RoleWorkspace role="Admin" /></ProtectedRoute>
@@ -49,6 +49,9 @@ export default function App() {
               <ProtectedRoute allowedRoles={["Admin"]}><RoleWorkspace role="Admin" /></ProtectedRoute>
             } />
             <Route path="/admin/inventory" element={
+              <ProtectedRoute allowedRoles={["Admin"]}><RoleWorkspace role="Admin" /></ProtectedRoute>
+            } />
+            <Route path="/admin/orders" element={
               <ProtectedRoute allowedRoles={["Admin"]}><RoleWorkspace role="Admin" /></ProtectedRoute>
             } />
             <Route path="/admin/roads" element={

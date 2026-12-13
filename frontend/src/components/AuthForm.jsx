@@ -1,31 +1,38 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import useSession from "../useSession.js";
 
 export default function AuthForm({ mode, onSubmit }) {
   const isSignup = mode === "signup";
   const navigate = useNavigate();
+  const { sessionError } = useSession();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [role, setRole] = useState("Customer");
   const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     setError("");
-
     if (isSignup && password !== confirmPassword) {
       setError("Passwords do not match.");
       return;
     }
 
-    onSubmit(name, email, role);
-    const destination =
-      role === "Admin" ? "/admin" :
-      role === "Warehouse Manager" ? "/warehouse" :
-      "/customer";
-    navigate(destination, { replace: true });
+    setIsSubmitting(true);
+    try {
+      const signedInUser = await onSubmit(name, email, password, role);
+      const destination = signedInUser.role === "Admin" ? "/admin" :
+        signedInUser.role === "Warehouse Manager" ? "/warehouse" : "/customer";
+      navigate(destination, { replace: true });
+    } catch (submitError) {
+      setError(submitError.message || "Unable to authenticate. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -41,6 +48,7 @@ export default function AuthForm({ mode, onSubmit }) {
           <p>{isSignup ? "Set up your SupplyChainIQ account to get started." : "Sign in to continue to your operations workspace."}</p>
         </div>
 
+        {sessionError && <div className="alert alert-warning auth-error" role="status">{sessionError}</div>}
         {error && <div className="alert alert-danger auth-error" role="alert">{error}</div>}
 
         <form className="auth-form" onSubmit={handleSubmit}>
@@ -59,23 +67,14 @@ export default function AuthForm({ mode, onSubmit }) {
               />
             </div>
           )}
-          {isSignup ? (
+          {isSignup && (
             <div>
               <label className="form-label" htmlFor="signup-role">Account role</label>
               <select className="form-select" id="signup-role" value={role} onChange={(event) => setRole(event.target.value)}>
                 <option value="Customer">Customer</option>
                 <option value="Warehouse Manager">Warehouse Manager</option>
               </select>
-              <div className="auth-field-hint">Administrator accounts are created by the system.</div>
-            </div>
-          ) : (
-            <div>
-              <label className="form-label" htmlFor="login-role">Demo role</label>
-              <select className="form-select" id="login-role" value={role} onChange={(event) => setRole(event.target.value)}>
-                <option value="Admin">Admin</option>
-                <option value="Warehouse Manager">Warehouse Manager</option>
-                <option value="Customer">Customer</option>
-              </select>
+              <div className="auth-field-hint">Administrator accounts are created by an existing administrator.</div>
             </div>
           )}
           <div>
@@ -121,8 +120,8 @@ export default function AuthForm({ mode, onSubmit }) {
               />
             </div>
           )}
-          <button className="btn btn-primary auth-submit" type="submit">
-            {isSignup ? "Create account" : "Sign in"}
+          <button className="btn btn-primary auth-submit" disabled={isSubmitting} type="submit">
+            {isSubmitting ? "Please wait…" : isSignup ? "Create account" : "Sign in"}
             <i className="bi bi-arrow-right ms-2" aria-hidden="true"></i>
           </button>
         </form>

@@ -5,10 +5,13 @@ const roleLinks = {
     ["overview", "Overview", "bi-grid-1x2"],
     ["warehouses", "Warehouses", "bi-buildings"],
     ["inventory", "Inventory", "bi-box-seam"],
+    ["orders", "Orders", "bi-receipt"],
     ["roads", "Road Network", "bi-signpost-split"],
     ["users", "Users & Roles", "bi-person-badge"],
     ["audit", "Audit History", "bi-clock-history"],
     ["issues", "Issues", "bi-exclamation-diamond"],
+    ["optimization", "Optimization", "bi-diagram-3"],
+    ["insights", "AI Insights", "bi-lightbulb"],
   ],
   "Warehouse Manager": [
     ["overview", "Overview", "bi-grid-1x2"],
