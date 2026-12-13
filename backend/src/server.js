@@ -16,6 +16,7 @@ import issueRoutes from "./routes/issueRoutes.js";
 import auditRoutes from "./routes/auditRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
 import roadRoutes from "./routes/roadRoutes.js";
+import mlRoutes from "./routes/mlRoutes.js";
 
 dotenv.config({ path: path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.env") });
 
@@ -40,6 +41,7 @@ app.use("/api/issues", issueRoutes);
 app.use("/api/audit", auditRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/roads", roadRoutes);
+app.use("/api/ml", mlRoutes);
 
 app.use((_req, _res, next) => next(new ApiError(404, "API route not found.")));
 app.use(errorHandler);
